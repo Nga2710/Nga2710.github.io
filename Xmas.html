@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cây Giáng Sinh Công Thức Vật Lý — Merry Christmas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,500;0,700;1,500&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 18%, #12213d 0%, #080d1c 48%, #02040a 100%);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+    #treeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+      transition: filter 0.65s ease;
+      will-change: filter;
+    }
+    #treeCanvas:active {
+      cursor: grabbing;
+    }
+    .glass-panel {
+      background: rgba(10, 14, 24, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    }
+    .lyric-glow {
+      text-shadow: 0 0 14px rgba(255, 214, 102, 0.7), 0 0 28px rgba(6, 214, 160, 0.4);
+    }
+    .title-serif {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    input[type="range"] {
+      accent-color: #34d399;
+    }
+    @keyframes giftIdle {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      50% { transform: translateY(-6px) scale(1.03) rotate(1.5deg); }
+    }
+    @keyframes giftHit {
+      0% { transform: scale(1.18, 0.82) rotate(0deg); }
+      20% { transform: scale(0.92, 1.12) rotate(-12deg); }
+      40% { transform: scale(1.08, 0.94) rotate(11deg); }
+      60% { transform: scale(0.96, 1.05) rotate(-7deg); }
+      80% { transform: scale(1.03, 0.98) rotate(4deg); }
+      100% { transform: scale(1, 1) rotate(0deg); }
+    }
+    @keyframes giftHitHeavy {
+      0% { transform: scale(1.25, 0.76) rotate(0deg); }
+      18% { transform: scale(0.88, 1.18) rotate(-17deg); }
+      38% { transform: scale(1.12, 0.9) rotate(16deg); }
+      58% { transform: scale(0.94, 1.08) rotate(-11deg); }
+      78% { transform: scale(1.05, 0.96) rotate(6deg); }
+      100% { transform: scale(1, 1) rotate(0deg); }
+    }
+    .gift-idle {
+      animation: giftIdle 2.2s ease-in-out infinite;
+    }
+    .gift-hit {
+      animation: giftHit 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gift-hit-heavy {
+      animation: giftHitHeavy 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gift-opening .gift-lid {
+      transform: translateY(-130px) rotate(-28deg) scale(1.2);
+      opacity: 0;
+    }
+    .gift-opening .gift-box-wrap {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="treeCanvas"></canvas>
+
+  <!-- Top Control Toggle (Icon Only) -->
+  <header class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex items-start justify-end px-4 pt-3 sm:px-6 sm:pt-4">
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="togglePanelBtn" type="button"
+        class="glass-panel rounded-full w-9 h-9 flex items-center justify-center text-sm text-slate-200 hover:text-white hover:border-white/25 transition"
+        title="Ẩn/Hiện bảng điều khiển" aria-label="Ẩn/Hiện bảng điều khiển">
+        <span id="togglePanelIcon">⚙️</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Synchronized Karaoke Lyrics Overlay (Side Card) -->
+  <div id="lyricContainer" class="pointer-events-none fixed left-3 sm:left-6 top-20 sm:top-1/2 sm:-translate-y-1/2 z-20 w-[210px] sm:w-[270px] text-left transition-all duration-300 opacity-0 -translate-x-2">
+    <div class="glass-panel rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 border-amber-400/25">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <span class="text-[10px] uppercase tracking-wider text-amber-300/85 font-semibold">
+          ♪ Merry Christmas
+        </span>
+        <span id="noteBadge" class="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-mono text-slate-200">
+          <span id="noteDot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          <span id="noteName">C5</span>
+        </span>
+      </div>
+      <div id="lyricText" class="title-serif lyric-glow text-sm sm:text-lg font-semibold text-amber-100 leading-snug">
+        We wish you a Merry Christmas,
+      </div>
+      <div id="lyricNext" class="text-[11px] sm:text-xs text-slate-400 mt-1 leading-snug min-h-[16px]">
+        We wish you a Merry Christmas,
+      </div>
+    </div>
+  </div>
+
+  <!-- Formula Inspector Toast (when clicking on the tree) -->
+  <div id="formulaToast" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-20 opacity-0 transition-all duration-300 transform -translate-y-2">
+    <div class="glass-panel rounded-xl px-4 py-2 text-center border-cyan-400/30">
+      <canvas id="toastFormula" class="mx-auto block"></canvas>
+      <div id="toastDesc" class="text-[11px] text-slate-300 mt-0.5">Tương đương khối lượng – năng lượng (Einstein)</div>
+    </div>
+  </div>
+
+  <!-- Bottom Control Bar (Hidden by default) -->
+  <div id="controlBar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[96%] max-w-4xl transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+    <div class="glass-panel rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+      <!-- Music Play / Pause -->
+      <button id="musicBtn" type="button"
+        class="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-slate-950 font-semibold text-xs sm:text-sm px-3.5 py-2 shadow-[0_0_20px_rgba(16,185,129,0.4)] transition">
+        <span id="musicIcon" class="text-sm">⏸</span>
+        <span id="musicLabel">Tạm dừng nhạc</span>
+      </button>
+
+      <!-- Color Mode (Separate Option) -->
+      <div class="flex items-center gap-1.5">
+        <span class="text-[11px] text-slate-400 hidden lg:inline">Màu sắc:</span>
+        <select id="colorModeSelect"
+          class="rounded-lg bg-slate-900/90 border border-white/15 text-slate-100 text-xs px-2.5 py-1.5 focus:outline-none focus:border-emerald-400">
+          <option value="christmas" selected>🎄 Xanh – Đỏ – Vàng – Cam – Trắng</option>
+          <option value="multicolor">🌈 Đa sắc (8 màu)</option>
+        </select>
+      </div>
+
+      <!-- Blink / Light Mode (Separate Option) -->
+      <div class="flex items-center gap-1.5">
+        <span class="text-[11px] text-slate-400 hidden lg:inline">Hiệu ứng:</span>
+        <select id="blinkModeSelect"
+          class="rounded-lg bg-slate-900/90 border border-white/15 text-slate-100 text-xs px-2.5 py-1.5 focus:outline-none focus:border-emerald-400">
+          <option value="beat">🎵 Nháy theo nốt nhạc</option>
+          <option value="twinkle" selected>✨ Nhấp nháy lấp lánh</option>
+          <option value="wave">🌈 Sóng màu cầu vồng</option>
+          <option value="aurora">🌌 Cực quang dịu nhẹ</option>
+        </select>
+      </div>
+
+      <!-- Formula Density Slider -->
+      <div class="flex items-center gap-2">
+        <label for="densitySlider" class="text-[11px] text-slate-300 whitespace-nowrap">
+          Mật độ: <span id="densityVal" class="font-mono text-emerald-300 font-semibold">300</span>
+        </label>
+        <input id="densitySlider" type="range" min="60" max="3000" step="20" value="300"
+          class="w-20 sm:w-24 cursor-pointer" />
+      </div>
+
+      <!-- Quick Toggles -->
+      <div class="flex items-center gap-1.5">
+        <button id="lyricBtn" type="button"
+          class="rounded-lg border border-white/10 bg-slate-800/70 text-slate-400 px-2.5 py-1.5 text-xs font-medium hover:bg-amber-500/30 transition"
+          title="Bật/Tắt hiển thị lời bài hát">
+          📝 Lyric
+        </button>
+        <button id="spinBtn" type="button"
+          class="rounded-lg border border-emerald-400/40 bg-emerald-500/20 text-emerald-200 px-2.5 py-1.5 text-xs font-medium hover:bg-emerald-500/30 transition"
+          title="Bật/Tắt tự xoay 3D">
+          🔄 Xoay
+        </button>
+        <button id="garlandBtn" type="button"
+          class="rounded-lg border border-cyan-400/40 bg-cyan-500/20 text-cyan-200 px-2.5 py-1.5 text-xs font-medium hover:bg-cyan-500/30 transition"
+          title="Bật/Tắt dải ruy-băng ánh sáng">
+          🎀 Dây đèn
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Gift Box Overlay (Game-style multi-tap to open, then 5s greeting before tree) -->
+  <div id="autoplayOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#03050b] transition-all duration-700 opacity-100 cursor-pointer">
+    <div id="giftGreeting" class="pointer-events-none absolute inset-0 flex items-center justify-center px-5 text-center opacity-0 scale-95 transition-all duration-700">
+      <div class="relative max-w-2xl rounded-3xl border border-amber-200/30 bg-slate-950/75 px-7 py-9 sm:px-12 sm:py-12 shadow-[0_0_80px_rgba(255,209,102,0.26)]">
+        <div class="absolute -top-4 left-6 text-xl sm:text-2xl animate-bounce" style="animation-delay: 0.1s;">❄️</div>
+        <div class="absolute -top-4 right-6 text-xl sm:text-2xl animate-bounce" style="animation-delay: 0.45s;">✨</div>
+        <div class="absolute -bottom-3.5 left-8 text-lg sm:text-xl animate-pulse">🌟</div>
+        <div class="absolute -bottom-3.5 right-8 text-lg sm:text-xl animate-pulse" style="animation-delay: 0.5s;">❄️</div>
+
+        <div class="mb-4 flex items-center justify-center gap-3">
+          <span class="h-px w-12 sm:w-20 bg-gradient-to-r from-transparent to-amber-300/70"></span>
+          <span class="text-2xl sm:text-3xl drop-shadow-[0_0_12px_rgba(255,214,102,0.8)]">🎄</span>
+          <span class="h-px w-12 sm:w-20 bg-gradient-to-l from-transparent to-amber-300/70"></span>
+        </div>
+
+        <p class="title-serif lyric-glow text-2xl sm:text-4xl md:text-[2.65rem] font-semibold text-amber-100 leading-snug tracking-wide">
+          Chúc người ngồi trước màn hình có một mùa giáng sinh thật vui vẻ ^^
+        </p>
+
+        <div class="mt-4 flex items-center justify-center gap-2.5 text-amber-200/80 text-sm">
+          <span class="h-px w-10 sm:w-16 bg-gradient-to-r from-transparent to-emerald-300/60"></span>
+          <span>✦</span>
+          <span class="text-rose-300">♥</span>
+          <span>✦</span>
+          <span class="h-px w-10 sm:w-16 bg-gradient-to-l from-transparent to-emerald-300/60"></span>
+        </div>
+      </div>
+    </div>
+    <div id="autoplayCard" class="relative flex items-center justify-center transition-all duration-500">
+      <div id="giftGlow" class="pointer-events-none absolute w-48 h-48 rounded-full bg-amber-400/20 blur-3xl transition-all duration-300"></div>
+      <div id="giftBoxWrap" class="gift-box-wrap gift-idle relative w-40 h-40 flex items-center justify-center transition-all duration-500">
+        <!-- Gift Lid -->
+        <div id="giftLid" class="gift-lid absolute top-5 left-1/2 -translate-x-1/2 w-32 h-9 rounded-xl bg-gradient-to-r from-rose-500 via-red-500 to-rose-500 border border-amber-200/45 shadow-xl z-10 transition-all duration-300">
+          <!-- Bow -->
+          <div class="absolute -top-5 left-1/2 -translate-x-1/2 flex items-center justify-center">
+            <span class="block w-7 h-5 rounded-full border-2 border-amber-200 bg-amber-400/90 -rotate-12 shadow"></span>
+            <span class="block w-7 h-5 rounded-full border-2 border-amber-200 bg-amber-400/90 rotate-12 -ml-1.5 shadow"></span>
+          </div>
+          <!-- Vertical Ribbon on Lid -->
+          <div class="mx-auto w-5 h-full bg-gradient-to-b from-amber-200 to-amber-400"></div>
+        </div>
+        <!-- Gift Body -->
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 w-28 h-24 rounded-b-2xl rounded-t-sm bg-gradient-to-b from-red-600 to-rose-700 border border-amber-200/35 shadow-[0_14px_38px_rgba(244,63,94,0.45)] overflow-hidden">
+          <!-- Vertical Ribbon -->
+          <div class="mx-auto w-5 h-full bg-gradient-to-b from-amber-300 to-amber-500"></div>
+          <!-- Horizontal Ribbon -->
+          <div class="absolute top-1/2 -translate-y-1/2 left-0 right-0 h-5 bg-gradient-to-r from-amber-300 via-amber-200 to-amber-400 opacity-95"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. RICH PHYSICS FORMULA BANK (LaTeX-subset for true math typesetting)
+      // ============================================================
+      const FORMULAS = [
+        { tex: "E = mc^2", desc: "Tương đương khối lượng – năng lượng (Einstein)" },
+        { tex: "\\vec{F} = m\\vec{a}", desc: "Định luật II Newton" },
+        { tex: "\\vec{p} = m\\vec{v}", desc: "Động lượng tuyến tính" },
+        { tex: "\\vec{P} = m\\vec{g}", desc: "Trọng lực" },
+        { tex: "v = v_0 + at", desc: "Vận tốc chuyển động biến đổi đều" },
+        { tex: "I = \\frac{U}{R}", desc: "Định luật Ohm" },
+        { tex: "E_k = \\frac{1}{2}mv^2", desc: "Động năng" },
+        { tex: "E_p = mgh", desc: "Thế năng trọng trường" },
+        { tex: "F = G\\frac{m_1 m_2}{r^2}", desc: "Định luật vạn vật hấp dẫn" },
+        { tex: "W = Fs\\cos\\theta", desc: "Công cơ học" },
+        { tex: "x = v_0 t + \\frac{1}{2}at^2", desc: "Phương trình tọa độ" },
+        { tex: "F = k\\frac{|q_1 q_2|}{r^2}", desc: "Định luật Coulomb" },
+        { tex: "F_{ht} = \\frac{mv^2}{r}", desc: "Lực hướng tâm" },
+        { tex: "\\omega = \\frac{2\\pi}{T}", desc: "Tần số góc" },
+        { tex: "v = \\sqrt{\\frac{GM}{r}}", desc: "Vận tốc quỹ đạo tròn" },
+        { tex: "T = 2\\pi\\sqrt{\\frac{l}{g}}", desc: "Chu kỳ con lắc đơn" },
+        { tex: "T = 2\\pi\\sqrt{\\frac{m}{k}}", desc: "Chu kỳ con lắc lò xo" },
+        { tex: "v = \\lambda f", desc: "Liên hệ bước sóng và tần số" },
+        { tex: "F = BIL\\sin\\alpha", desc: "Lực từ tác dụng lên dây dẫn" },
+        { tex: "PV = nRT", desc: "Phương trình khí lý tưởng" },
+        { tex: "\\Delta U = Q + W", desc: "Nguyên lý I Nhiệt động lực học" },
+        { tex: "\\eta = 1 - \\frac{T_c}{T_h}", desc: "Hiệu suất động cơ Carnot" },
+        { tex: "n = \\frac{\\sin i}{\\sin r}", desc: "Định luật khúc xạ Snell" },
+        { tex: "\\Phi = BS\\cos\\alpha", desc: "Từ thông qua diện tích S" },
+        { tex: "\\frac{1}{u} + \\frac{1}{v} = \\frac{1}{f}", desc: "Công thức thấu kính mỏng" },
+        { tex: "Q = cm\\Delta T", desc: "Nhiệt lượng thu vào / tỏa ra" },
+        { tex: "E = h\\nu", desc: "Năng lượng lượng tử ánh sáng (Planck)" },
+        { tex: "\\lambda = \\frac{h}{p}", desc: "Bước sóng vật chất De Broglie" },
+        { tex: "\\varepsilon = -\\frac{d\\Phi}{dt}", desc: "Định luật cảm ứng Faraday" },
+        { tex: "E_{k,\\text{max}} = hf - W_0", desc: "Phương trình quang điện Einstein" },
+        { tex: "S = k_B \\ln\\Omega", desc: "Entropy thống kê (Boltzmann)" },
+        { tex: "c = \\frac{1}{\\sqrt{\\mu_0 \\varepsilon_0}}", desc: "Tốc độ ánh sáng trong chân không" },
+        { tex: "\\Delta x \\cdot \\Delta p \\ge \\frac{\\hbar}{2}", desc: "Nguyên lý bất định Heisenberg" },
+        { tex: "\\oint \\vec{E}\\cdot d\\vec{A} = \\frac{Q}{\\varepsilon_0}", desc: "Định luật Gauss cho điện trường" },
+        { tex: "N = N_0 e^{-\\lambda t}", desc: "Định luật phóng xạ" },
+        { tex: "E^2 = (pc)^2 + (mc^2)^2", desc: "Hệ thức năng lượng – động lượng tương đối" },
+        { tex: "\\nabla\\cdot\\vec{B} = 0", desc: "Không tồn tại đơn cực từ (Maxwell)" },
+        { tex: "\\gamma = \\frac{1}{\\sqrt{1 - \\frac{v^2}{c^2}}}", desc: "Hệ số Lorentz" },
+        { tex: "\\nabla\\times\\vec{E} = -\\frac{\\partial\\vec{B}}{\\partial t}", desc: "Phương trình Maxwell-Faraday" },
+        { tex: "p + \\frac{1}{2}\\rho v^2 + \\rho gh = C", desc: "Phương trình Bernoulli" },
+        { tex: "\\vec{F} = \\frac{d\\vec{p}}{dt}", desc: "Dạng tổng quát định luật II Newton" },
+        { tex: "i\\hbar\\frac{\\partial\\Psi}{\\partial t} = \\hat{H}\\Psi", desc: "Phương trình Schrödinger" },
+        { tex: "\\nabla\\times\\vec{B} = \\mu_0\\vec{J} + \\mu_0\\varepsilon_0\\frac{\\partial\\vec{E}}{\\partial t}", desc: "Phương trình Maxwell-Ampère" },
+        { tex: "R_{\\mu\\nu} - \\frac{1}{2}Rg_{\\mu\\nu} = \\frac{8\\pi G}{c^4}T_{\\mu\\nu}", desc: "Phương trình trường Einstein" },
+        { tex: "\\vec{L} = \\vec{r} \\times \\vec{p}", desc: "Mô-men động lượng" },
+        { tex: "\\tau = I\\alpha", desc: "Phương trình động lực học vật rắn" },
+        { tex: "I = \\sum m_i r_i^2", desc: "Mô-men quán tính" },
+        { tex: "E_q = \\frac{1}{2}I\\omega^2", desc: "Động năng quay" },
+        { tex: "F = -kx", desc: "Định luật Hooke" },
+        { tex: "P = \\vec{F}\\cdot\\vec{v}", desc: "Công suất tức thời" },
+        { tex: "P = I^2 R", desc: "Công suất tỏa nhiệt Joule-Lenz" },
+        { tex: "C = \\frac{\\varepsilon_0 A}{d}", desc: "Điện dung tụ điện phẳng" },
+        { tex: "W_C = \\frac{1}{2}CU^2", desc: "Năng lượng tụ điện" },
+        { tex: "W_L = \\frac{1}{2}LI^2", desc: "Năng lượng từ trường cuộn cảm" },
+        { tex: "f = \\frac{1}{2\\pi\\sqrt{LC}}", desc: "Tần số dao động mạch LC" },
+        { tex: "\\vec{F} = q(\\vec{E} + \\vec{v}\\times\\vec{B})", desc: "Lực Lorentz" },
+        { tex: "B = \\frac{\\mu_0 I}{2\\pi r}", desc: "Từ trường dòng điện thẳng dài" },
+        { tex: "B = \\mu_0 n I", desc: "Từ trường trong ống dây" },
+        { tex: "\\oint \\vec{B}\\cdot d\\vec{l} = \\mu_0 I", desc: "Định luật Ampère" },
+        { tex: "\\Delta E = hf", desc: "Tiên đề bức xạ Bohr" },
+        { tex: "r_n = n^2 a_0", desc: "Bán kính quỹ đạo dừng Bohr" },
+        { tex: "E_n = -\\frac{13.6}{n^2}\\,\\text{eV}", desc: "Mức năng lượng nguyên tử Hydro" },
+        { tex: "\\Delta t = \\gamma\\Delta t_0", desc: "Giãn nở thời gian tương đối" },
+        { tex: "L = \\frac{L_0}{\\gamma}", desc: "Co độ dài Lorentz" },
+        { tex: "T_{1/2} = \\frac{\\ln 2}{\\lambda}", desc: "Chu kỳ bán rã" },
+        { tex: "\\Delta m = Zm_p + Nm_n - M", desc: "Độ hụt khối hạt nhân" },
+        { tex: "E_{lk} = \\Delta m c^2", desc: "Năng lượng liên kết hạt nhân" },
+        { tex: "n_1\\sin\\theta_1 = n_2\\sin\\theta_2", desc: "Khúc xạ ánh sáng" },
+        { tex: "i = \\frac{\\lambda D}{a}", desc: "Khoảng vân giao thoa Young" },
+        { tex: "d\\sin\\theta = k\\lambda", desc: "Cực đại nhiễu xạ cách tử" },
+        { tex: "P = \\sigma T^4", desc: "Định luật Stefan-Boltzmann" },
+        { tex: "\\lambda_{\\text{max}} T = b", desc: "Định luật dịch chuyển Wien" },
+        { tex: "v_{\\text{rms}} = \\sqrt{\\frac{3k_B T}{m}}", desc: "Vận tốc căn quân phương khí" },
+        { tex: "U = \\frac{3}{2}nRT", desc: "Nội năng khí đơn nguyên tử" },
+        { tex: "F_A = \\rho g V", desc: "Lực đẩy Archimedes" },
+        { tex: "p = \\rho gh", desc: "Áp suất thủy tĩnh" },
+        { tex: "A_1 v_1 = A_2 v_2", desc: "Phương trình liên tục chất lưu" },
+        { tex: "Z = \\sqrt{R^2 + (X_L - X_C)^2}", desc: "Tổng trở mạch RLC" },
+        { tex: "\\cos\\varphi = \\frac{R}{Z}", desc: "Hệ số công suất mạch xoay chiều" },
+        { tex: "S = \\int L\\,dt", desc: "Tác dụng Hamilton" },
+        { tex: "\\frac{d}{dt}\\left(\\frac{\\partial L}{\\partial\\dot{q}}\\right) - \\frac{\\partial L}{\\partial q} = 0", desc: "Phương trình Euler-Lagrange" },
+        { tex: "H = T + V", desc: "Hàm Hamilton" },
+        { tex: "\\nabla^2 V = -\\frac{\\rho}{\\varepsilon_0}", desc: "Phương trình Poisson" },
+        { tex: "\\nabla^2 \\varphi = 0", desc: "Phương trình Laplace" },
+        { tex: "\\frac{\\partial^2 u}{\\partial t^2} = c^2\\nabla^2 u", desc: "Phương trình truyền sóng" },
+        { tex: "\\frac{\\partial T}{\\partial t} = \\alpha\\nabla^2 T", desc: "Phương trình truyền nhiệt" },
+        { tex: "\\vec{J} = \\sigma\\vec{E}", desc: "Định luật Ohm vi phân" },
+        { tex: "v_2 = \\sqrt{\\frac{2GM}{R}}", desc: "Vận tốc vũ trụ cấp 2" },
+        { tex: "T^2 \\propto a^3", desc: "Định luật III Kepler" },
+        { tex: "z = \\frac{\\Delta\\lambda}{\\lambda_0}", desc: "Độ dịch chuyển đỏ" },
+        { tex: "v = H_0 d", desc: "Định luật Hubble-Lemaître" },
+        { tex: "R_s = \\frac{2GM}{c^2}", desc: "Bán kính Schwarzschild" },
+        { tex: "\\Delta E\\cdot\\Delta t \\ge \\frac{\\hbar}{2}", desc: "Bất định năng lượng – thời gian" },
+        { tex: "\\Psi(x,t) = Ae^{i(kx - \\omega t)}", desc: "Sóng phẳng lượng tử" }
+      ];
+
+      const CHRISTMAS_PALETTE = [
+        { color: "#ff2e4c", baseColor: "#d91e3b", glow: "rgba(255, 46, 76, 0.95)" },   // 0: Đỏ (Red)
+        { color: "#ff8c00", baseColor: "#e07000", glow: "rgba(255, 140, 0, 0.95)" },   // 1: Cam (Orange)
+        { color: "#ffe600", baseColor: "#e6b800", glow: "rgba(255, 230, 0, 0.95)" },   // 2: Vàng (Yellow)
+        { color: "#22e568", baseColor: "#16a34a", glow: "rgba(34, 229, 104, 0.95)" },  // 3: Xanh lá cây (Green)
+        { color: "#ffffff", baseColor: "#cbd5e1", glow: "rgba(248, 250, 252, 0.95)" }  // 4: Trắng (White)
+      ];
+
+      const MULTI_PALETTE = [
+        { color: "#ff4d6d", baseColor: "#d62849", glow: "rgba(255, 77, 109, 0.9)" },   // 0: Crimson Red
+        { color: "#ff9f1c", baseColor: "#d97706", glow: "rgba(255, 159, 28, 0.9)" },   // 1: Warm Orange
+        { color: "#ffd166", baseColor: "#eab308", glow: "rgba(255, 209, 102, 0.9)" },  // 2: Festive Gold
+        { color: "#06d6a0", baseColor: "#059669", glow: "rgba(6, 214, 160, 0.9)" },    // 3: Emerald Green
+        { color: "#8ac926", baseColor: "#65a30d", glow: "rgba(138, 201, 38, 0.9)" },   // 4: Lime Green
+        { color: "#00bbf9", baseColor: "#0284c7", glow: "rgba(0, 187, 249, 0.9)" },    // 5: Cyan
+        { color: "#c77dff", baseColor: "#9333ea", glow: "rgba(199, 125, 255, 0.9)" },  // 6: Neon Violet
+        { color: "#f8fafc", baseColor: "#cbd5e1", glow: "rgba(248, 250, 252, 0.9)" }   // 7: Crisp White
+      ];
+
+      let colorMode = 'christmas';
+      let PALETTE = CHRISTMAS_PALETTE;
+
+      // ============================================================
+      // 2. CANVAS MATH TYPESETTER (FRACTIONS, ROOTS, VECTORS, SUB/SUP)
+      // ============================================================
+      const MATH_SYMBOLS = {
+        alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ',
+        varepsilon: 'ε', epsilon: 'ε', eta: 'η', theta: 'θ', lambda: 'λ',
+        mu: 'μ', nu: 'ν', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ',
+        Phi: 'Φ', phi: 'φ', varphi: 'φ', Psi: 'Ψ', psi: 'ψ',
+        omega: 'ω', Omega: 'Ω', Sigma: 'Σ', hbar: 'ℏ',
+        partial: '∂', nabla: '∇', cdot: '·', times: '×',
+        ge: '≥', le: '≤', propto: '∝', to: '→', infty: '∞',
+        oint: '∮', int: '∫', sum: '∑', pm: '±'
+      };
+      const UPRIGHT_FUNCS = { sin: 'sin', cos: 'cos', tan: 'tan', ln: 'ln', log: 'log', exp: 'exp' };
+
+      function parseMathExpr(src) {
+        let pos = 0;
+        const n = src.length;
+
+        function skipWS() {
+          while (pos < n && src[pos] === ' ') pos++;
+        }
+
+        function readGroup() {
+          skipWS();
+          if (pos >= n) return { type: 'row', items: [] };
+          if (src[pos] === '{') {
+            pos++;
+            const row = parseSeq('}');
+            if (pos < n && src[pos] === '}') pos++;
+            return row;
+          }
+          return parseAtom();
+        }
+
+        function readTextRaw() {
+          skipWS();
+          if (src[pos] !== '{') return '';
+          pos++;
+          let out = '';
+          while (pos < n && src[pos] !== '}') out += src[pos++];
+          if (pos < n && src[pos] === '}') pos++;
+          return out;
+        }
+
+        function parseAtom() {
+          skipWS();
+          if (pos >= n) return null;
+          const ch = src[pos];
+
+          if (ch === '{') {
+            pos++;
+            const r = parseSeq('}');
+            if (pos < n && src[pos] === '}') pos++;
+            return r;
+          }
+
+          if (ch === '\\') {
+            pos++;
+            if (pos < n && (src[pos] === ',' || src[pos] === ' ')) {
+              pos++;
+              return { type: 'space', w: 0.22 };
+            }
+            let cmd = '';
+            while (pos < n && /[a-zA-Z]/.test(src[pos])) cmd += src[pos++];
+
+            if (cmd === 'left' || cmd === 'right') {
+              skipWS();
+              const delim = src[pos++] || '';
+              return { type: 'op', text: delim };
+            }
+            if (cmd === 'frac') {
+              return { type: 'frac', num: readGroup(), den: readGroup() };
+            }
+            if (cmd === 'sqrt') {
+              return { type: 'sqrt', body: readGroup() };
+            }
+            if (cmd === 'vec' || cmd === 'hat' || cmd === 'dot') {
+              return { type: 'accent', kind: cmd, body: readGroup() };
+            }
+            if (cmd === 'text') {
+              return { type: 'text', text: readTextRaw() };
+            }
+            if (UPRIGHT_FUNCS[cmd]) {
+              return { type: 'func', text: UPRIGHT_FUNCS[cmd] };
+            }
+            if (MATH_SYMBOLS[cmd]) {
+              const isBig = cmd === 'oint' || cmd === 'int' || cmd === 'sum';
+              return { type: isBig ? 'bigop' : 'sym', text: MATH_SYMBOLS[cmd] };
+            }
+            return { type: 'sym', text: cmd };
+          }
+
+          pos++;
+          if (/[a-zA-Z]/.test(ch)) return { type: 'var', text: ch };
+          if (/[0-9]/.test(ch)) return { type: 'num', text: ch };
+          if (ch === '=') return { type: 'op', text: '=', pad: 0.25 };
+          if (ch === '+' || ch === '-') return { type: 'op', text: ch === '-' ? '−' : '+', pad: 0.16 };
+          return { type: 'op', text: ch, pad: 0 };
+        }
+
+        function parseFactor() {
+          const base = parseAtom();
+          if (!base) return null;
+          let sub = null, sup = null;
+          while (pos < n) {
+            skipWS();
+            if (src[pos] === '_' && !sub) {
+              pos++;
+              sub = readGroup();
+            } else if (src[pos] === '^' && !sup) {
+              pos++;
+              sup = readGroup();
+            } else {
+              break;
+            }
+          }
+          if (sub || sup) return { type: 'script', base, sub, sup };
+          return base;
+        }
+
+        function parseSeq(stopChar) {
+          const items = [];
+          while (pos < n) {
+            skipWS();
+            if (stopChar && src[pos] === stopChar) break;
+            const f = parseFactor();
+            if (!f) break;
+            items.push(f);
+          }
+          return { type: 'row', items };
+        }
+
+        return parseSeq(null);
+      }
+
+      const MATH_FONT_FAMILY = 'Georgia, "Times New Roman", serif';
+
+      function measureMathNode(ctx, node, size) {
+        if (!node) return { w: 0, ascent: 0, descent: 0 };
+        switch (node.type) {
+          case 'row': {
+            let w = 0, ascent = size * 0.55, descent = size * 0.22;
+            for (let i = 0; i < node.items.length; i++) {
+              const m = measureMathNode(ctx, node.items[i], size);
+              w += m.w;
+              if (m.ascent > ascent) ascent = m.ascent;
+              if (m.descent > descent) descent = m.descent;
+            }
+            return { w, ascent, descent };
+          }
+          case 'space':
+            return { w: size * node.w, ascent: 0, descent: 0 };
+          case 'var': {
+            ctx.font = `italic 700 ${size}px ${MATH_FONT_FAMILY}`;
+            const w = ctx.measureText(node.text).width + size * 0.04;
+            return { w, ascent: size * 0.72, descent: size * 0.22 };
+          }
+          case 'num':
+          case 'text':
+          case 'func': {
+            ctx.font = `700 ${size}px ${MATH_FONT_FAMILY}`;
+            const extra = node.type === 'func' ? size * 0.14 : 0;
+            return { w: ctx.measureText(node.text).width + extra, ascent: size * 0.72, descent: size * 0.22 };
+          }
+          case 'sym': {
+            ctx.font = `700 ${size}px ${MATH_FONT_FAMILY}`;
+            const pad = (node.text === '→' || node.text === '≥' || node.text === '≤' || node.text === '∝') ? size * 0.36 : 0;
+            return { w: ctx.measureText(node.text).width + pad, ascent: size * 0.72, descent: size * 0.22 };
+          }
+          case 'bigop': {
+            const s = size * 1.3;
+            ctx.font = `700 ${s}px ${MATH_FONT_FAMILY}`;
+            return { w: ctx.measureText(node.text).width + size * 0.18, ascent: s * 0.65, descent: s * 0.35 };
+          }
+          case 'op': {
+            ctx.font = `700 ${size}px ${MATH_FONT_FAMILY}`;
+            const pad = (node.pad || 0) * size * 2;
+            return { w: ctx.measureText(node.text).width + pad, ascent: size * 0.7, descent: size * 0.22 };
+          }
+          case 'script': {
+            const bm = measureMathNode(ctx, node.base, size);
+            const subSize = size * 0.66;
+            const supSize = size * 0.66;
+            const subM = node.sub ? measureMathNode(ctx, node.sub, subSize) : { w: 0, ascent: 0, descent: 0 };
+            const supM = node.sup ? measureMathNode(ctx, node.sup, supSize) : { w: 0, ascent: 0, descent: 0 };
+            const scriptW = Math.max(subM.w, supM.w);
+            const ascent = Math.max(bm.ascent, node.sup ? size * 0.38 + supM.ascent : 0);
+            const descent = Math.max(bm.descent, node.sub ? size * 0.24 + subM.descent : 0);
+            return { w: bm.w + scriptW, ascent, descent };
+          }
+          case 'accent': {
+            const bm = measureMathNode(ctx, node.body, size);
+            return { w: Math.max(bm.w, size * 0.45), ascent: bm.ascent + size * 0.28, descent: bm.descent };
+          }
+          case 'frac': {
+            const fSize = size * 0.78;
+            const nm = measureMathNode(ctx, node.num, fSize);
+            const dm = measureMathNode(ctx, node.den, fSize);
+            const w = Math.max(nm.w, dm.w) + size * 0.28;
+            const barOffset = size * 0.26;
+            const ascent = barOffset + nm.ascent + nm.descent + size * 0.16;
+            const descent = Math.max(size * 0.25, dm.ascent + dm.descent - barOffset + size * 0.16);
+            return { w, ascent, descent };
+          }
+          case 'sqrt': {
+            const bm = measureMathNode(ctx, node.body, size);
+            const hookW = size * 0.56;
+            return { w: hookW + bm.w + size * 0.14, ascent: bm.ascent + size * 0.26, descent: bm.descent + size * 0.08 };
+          }
+        }
+        return { w: 0, ascent: 0, descent: 0 };
+      }
+
+      // Draw math node with baseline at y, left edge at x
+      function drawMathNode(ctx, node, x, y, size) {
+        if (!node) return;
+        switch (node.type) {
+          case 'row': {
+            let cx = x;
+            for (let i = 0; i < node.items.length; i++) {
+              const item = node.items[i];
+              const m = measureMathNode(ctx, item, size);
+              drawMathNode(ctx, item, cx, y, size);
+              cx += m.w;
+            }
+            break;
+          }
+          case 'space':
+            break;
+          case 'var': {
+            ctx.font = `italic 700 ${size}px ${MATH_FONT_FAMILY}`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(node.text, x, y);
+            break;
+          }
+          case 'num':
+          case 'text':
+          case 'func': {
+            ctx.font = `700 ${size}px ${MATH_FONT_FAMILY}`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(node.text, x + (node.type === 'func' ? size * 0.05 : 0), y);
+            break;
+          }
+          case 'sym': {
+            ctx.font = `700 ${size}px ${MATH_FONT_FAMILY}`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            const pad = (node.text === '→' || node.text === '≥' || node.text === '≤' || node.text === '∝') ? size * 0.18 : 0;
+            ctx.fillText(node.text, x + pad, y);
+            break;
+          }
+          case 'bigop': {
+            const s = size * 1.3;
+            ctx.font = `700 ${s}px ${MATH_FONT_FAMILY}`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(node.text, x + size * 0.04, y + size * 0.1);
+            break;
+          }
+          case 'op': {
+            ctx.font = `700 ${size}px ${MATH_FONT_FAMILY}`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            const pad = (node.pad || 0) * size;
+            ctx.fillText(node.text, x + pad, y);
+            break;
+          }
+          case 'script': {
+            const bm = measureMathNode(ctx, node.base, size);
+            drawMathNode(ctx, node.base, x, y, size);
+            const subSize = size * 0.66;
+            const supSize = size * 0.66;
+            if (node.sub) {
+              drawMathNode(ctx, node.sub, x + bm.w, y + size * 0.24, subSize);
+            }
+            if (node.sup) {
+              drawMathNode(ctx, node.sup, x + bm.w, y - size * 0.38, supSize);
+            }
+            break;
+          }
+          case 'accent': {
+            const bm = measureMathNode(ctx, node.body, size);
+            drawMathNode(ctx, node.body, x, y, size);
+            const cx = x + bm.w * 0.52;
+            const ay = y - bm.ascent - size * 0.08;
+            ctx.save();
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.lineWidth = Math.max(1, size * 0.07);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (node.kind === 'vec') {
+              const hw = Math.max(size * 0.24, bm.w * 0.42);
+              ctx.beginPath();
+              ctx.moveTo(cx - hw, ay);
+              ctx.lineTo(cx + hw, ay);
+              ctx.lineTo(cx + hw - size * 0.12, ay - size * 0.1);
+              ctx.moveTo(cx + hw, ay);
+              ctx.lineTo(cx + hw - size * 0.12, ay + size * 0.1);
+              ctx.stroke();
+            } else if (node.kind === 'hat') {
+              const hw = size * 0.2;
+              ctx.beginPath();
+              ctx.moveTo(cx - hw, ay + size * 0.06);
+              ctx.lineTo(cx, ay - size * 0.08);
+              ctx.lineTo(cx + hw, ay + size * 0.06);
+              ctx.stroke();
+            } else if (node.kind === 'dot') {
+              ctx.beginPath();
+              ctx.arc(cx, ay, Math.max(1, size * 0.07), 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+            break;
+          }
+          case 'frac': {
+            const fSize = size * 0.78;
+            const nm = measureMathNode(ctx, node.num, fSize);
+            const dm = measureMathNode(ctx, node.den, fSize);
+            const totalW = Math.max(nm.w, dm.w) + size * 0.28;
+            const barY = y - size * 0.28;
+
+            const numY = barY - nm.descent - size * 0.12;
+            const denY = barY + dm.ascent + size * 0.14;
+            drawMathNode(ctx, node.num, x + (totalW - nm.w) * 0.5, numY, fSize);
+            drawMathNode(ctx, node.den, x + (totalW - dm.w) * 0.5, denY, fSize);
+
+            ctx.save();
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.lineWidth = Math.max(1.1, size * 0.065);
+            ctx.beginPath();
+            ctx.moveTo(x + size * 0.06, barY);
+            ctx.lineTo(x + totalW - size * 0.06, barY);
+            ctx.stroke();
+            ctx.restore();
+            break;
+          }
+          case 'sqrt': {
+            const bm = measureMathNode(ctx, node.body, size);
+            const hookW = size * 0.56;
+            const topY = y - bm.ascent - size * 0.14;
+            const botY = y + bm.descent + size * 0.04;
+
+            ctx.save();
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.lineWidth = Math.max(1.1, size * 0.065);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x + size * 0.04, y - size * 0.18);
+            ctx.lineTo(x + size * 0.16, y - size * 0.22);
+            ctx.lineTo(x + hookW * 0.55, botY);
+            ctx.lineTo(x + hookW, topY);
+            ctx.lineTo(x + hookW + bm.w + size * 0.08, topY);
+            ctx.stroke();
+            ctx.restore();
+
+            drawMathNode(ctx, node.body, x + hookW + size * 0.04, y, size);
+            break;
+          }
+        }
+      }
+
+      const PARSED_FORMULAS = FORMULAS.map(f => parseMathExpr(f.tex));
+
+      // ============================================================
+      // 2B. OFFSCREEN SPRITE CACHE FOR THOUSANDS OF FORMULAS AT 60FPS
+      // ============================================================
+      const spriteCache = new Map();
+      const neonSpriteCache = new Map();
+
+      function getFormulaSprite(formulaIdx, colorIdx) {
+        const key = `${formulaIdx}_${colorIdx}`;
+        if (spriteCache.has(key)) return spriteCache.get(key);
+
+        const ast = PARSED_FORMULAS[formulaIdx];
+        const pal = PALETTE[colorIdx];
+        const fontSize = 20;
+        const pad = 14;
+
+        const c = document.createElement('canvas');
+        const ctx = c.getContext('2d');
+        const m = measureMathNode(ctx, ast, fontSize);
+        const w = Math.max(16, Math.ceil(m.w + pad * 2));
+        const h = Math.max(16, Math.ceil(m.ascent + m.descent + pad * 2));
+        c.width = w;
+        c.height = h;
+
+        const baseY = pad + m.ascent;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 4;
+        ctx.fillStyle = pal.baseColor;
+        drawMathNode(ctx, ast, pad, baseY, fontSize);
+
+        // Second pass for richer, bolder unblinking strokes
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = pal.color;
+        drawMathNode(ctx, ast, pad, baseY, fontSize);
+
+        spriteCache.set(key, c);
+        return c;
+      }
+
+      function getNeonSprite(formulaIdx, colorIdx) {
+        const key = `${formulaIdx}_${colorIdx}`;
+        if (neonSpriteCache.has(key)) return neonSpriteCache.get(key);
+
+        const ast = PARSED_FORMULAS[formulaIdx];
+        const pal = PALETTE[colorIdx];
+        const fontSize = 20;
+        const pad = 28;
+
+        const c = document.createElement('canvas');
+        const ctx = c.getContext('2d');
+        const m = measureMathNode(ctx, ast, fontSize);
+        const w = Math.max(24, Math.ceil(m.w + pad * 2));
+        const h = Math.max(24, Math.ceil(m.ascent + m.descent + pad * 2));
+        c.width = w;
+        c.height = h;
+
+        const baseY = pad + m.ascent;
+        // Outer neon halo
+        ctx.shadowColor = pal.glow;
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = pal.color;
+        drawMathNode(ctx, ast, pad, baseY, fontSize);
+
+        // Mid neon glow
+        ctx.shadowBlur = 12;
+        drawMathNode(ctx, ast, pad, baseY, fontSize);
+
+        // Bright white-hot neon core
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = '#ffffff';
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = 0.82;
+        drawMathNode(ctx, ast, pad, baseY, fontSize);
+
+        neonSpriteCache.set(key, c);
+        return c;
+      }
+
+      // ============================================================
+      // 3. CANVAS & PARTICLE SYSTEM (3D CONICAL TREE + SNOW + SPARKS)
+      // ============================================================
+      const canvas = document.getElementById('treeCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let width = 0, height = 0, dpr = 1;
+      let particles = [];
+      let snowFlakes = [];
+      let bgStars = [];
+      let sparks = [];
+
+      let targetCount = 300;
+      let blinkMode = 'twinkle';
+      let autoSpin = true;
+      let showGarland = true;
+      let showLyrics = false;
+      let rotationY = 0;
+      let isDragging = false;
+      let lastPointerX = 0;
+      let dragVelocity = 0;
+      let cachedBgGlow = null;
+      let isGreetingShowing = false;
+
+      // Audio beat & note-pitch color energy state
+      let beatPulse = 0;
+      const colorEnergy = new Float32Array(8);
+      const NOTE_TO_COLOR_CHRISTMAS = {
+        G4: 3, // Green
+        A4: 1, // Orange
+        B4: 4, // White
+        C5: 0, // Red
+        D5: 1, // Orange
+        E5: 2, // Yellow
+        F5: 3, // Green
+        G5: 4  // White
+      };
+      const NOTE_TO_COLOR_MULTI = {
+        G4: 7, A4: 6, B4: 5, C5: 0, D5: 1, E5: 2, F5: 4, G5: 3
+      };
+
+      function pickColorIdx() {
+        if (colorMode === 'christmas') {
+          const r = Math.random();
+          if (r < 0.50) return 3; // 50% Green (ưu tiên màu xanh nhiều hơn)
+          if (r < 0.64) return 0; // 14% Red
+          if (r < 0.77) return 2; // 13% Yellow
+          if (r < 0.89) return 1; // 12% Orange
+          return 4;               // 11% White
+        }
+        return Math.floor(Math.random() * PALETTE.length);
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const cx = width * 0.5;
+        const topMargin = Math.max(64, height * 0.11);
+        const bottomMargin = Math.max(175, height * 0.25);
+        const treeHeight = Math.max(260, height - topMargin - bottomMargin);
+        const maxRadius = Math.min(width * 0.39, treeHeight * 0.45);
+        cachedBgGlow = ctx.createRadialGradient(cx, topMargin + treeHeight * 0.55, 10, cx, topMargin + treeHeight * 0.55, maxRadius * 1.5);
+        cachedBgGlow.addColorStop(0, 'rgba(16, 185, 129, 0.07)');
+        cachedBgGlow.addColorStop(0.5, 'rgba(56, 189, 248, 0.03)');
+        cachedBgGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      }
+
+      function getTreeTierRadius(yNorm) {
+        const TIERS = 5;
+        const clamped = Math.max(0, Math.min(0.9999, yNorm));
+        const tierFloat = clamped * TIERS;
+        const tierIdx = Math.floor(tierFloat);
+        const localY = tierFloat - tierIdx;
+        const tierMaxR = 0.12 + 0.88 * Math.pow((tierIdx + 1) / TIERS, 0.92);
+        const tierMinR = tierIdx === 0 ? 0.015 : tierMaxR * 0.46;
+        return tierMinR + (tierMaxR - tierMinR) * Math.pow(localY, 0.78);
+      }
+
+      function buildTreeParticles(count) {
+        particles = [];
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+        for (let i = 0; i < count; i++) {
+          const u = (i + 0.5) / count;
+          const yNorm = Math.pow(u, 0.60);
+
+          const baseTierR = getTreeTierRadius(yNorm);
+          const shellBias = Math.random() < 0.80 ? (0.80 + 0.20 * Math.random()) : (0.42 + 0.38 * Math.random());
+          const radiusNorm = baseTierR * shellBias;
+
+          const theta = i * goldenAngle + (Math.random() - 0.5) * 0.35;
+          const formulaIdx = Math.floor(Math.random() * FORMULAS.length);
+          const colorIdx = pickColorIdx();
+
+          particles.push({
+            yNorm,
+            radiusNorm,
+            theta,
+            formulaIdx,
+            colorIdx,
+            baseScale: 0.33 + Math.random() * 0.38,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.4 + Math.random() * 3.6,
+            isOrnament: Math.random() < 0.09,
+            screenX: 0,
+            screenY: 0,
+            screenScale: 1,
+            depthNorm: 0.5,
+            neonAmount: 0,
+            notePop: 1
+          });
+        }
+
+      }
+
+      function buildSnow(count = 110) {
+        snowFlakes = [];
+        for (let i = 0; i < count; i++) {
+          snowFlakes.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: 0.8 + Math.random() * 2.1,
+            vy: 0.35 + Math.random() * 0.9,
+            vx: (Math.random() - 0.5) * 0.4,
+            alpha: 0.2 + Math.random() * 0.55,
+            sway: Math.random() * Math.PI * 2
+          });
+        }
+        bgStars = [];
+        for (let i = 0; i < 42; i++) {
+          bgStars.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight * 0.78,
+            size: 1 + Math.random() * 2.2,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.2 + Math.random() * 2.4,
+            isCross: Math.random() < 0.32
+          });
+        }
+      }
+
+      function spawnSparkBurst(x, y, color) {
+        for (let i = 0; i < 18; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.2 + Math.random() * 3.8;
+          sparks.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.8,
+            life: 1.0,
+            color: color || '#ffd166',
+            size: 1.5 + Math.random() * 2.5
+          });
+        }
+      }
+
+      // ============================================================
+      // 4. RENDERING HELPERS (STAR, GARLAND, TRUNK, TREE)
+      // ============================================================
+      function drawStar(cx, cy, outerR, innerR, time) {
+        const pulse = 1 + 0.08 * Math.sin(time * 3.2) + beatPulse * 0.16;
+        const rOut = outerR * pulse;
+        const rIn = innerR * pulse;
+
+        ctx.save();
+        const grad = ctx.createRadialGradient(cx, cy, rIn * 0.2, cx, cy, rOut * 3.2);
+        grad.addColorStop(0, 'rgba(255, 245, 160, 0.95)');
+        grad.addColorStop(0.25, 'rgba(255, 210, 60, 0.55)');
+        grad.addColorStop(0.6, 'rgba(255, 170, 30, 0.14)');
+        grad.addColorStop(1, 'rgba(255, 170, 30, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rOut * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? rOut : rIn;
+          const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.shadowColor = '#ffe066';
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = '#fff3a1';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const TRUNK_ASTS = [
+        parseMathExpr("\\Sigma\\vec{F} = 0 \\to \\vec{v} = \\text{const}"),
+        parseMathExpr("\\vec{F} = m\\vec{a}"),
+        parseMathExpr("\\vec{F}_{12} = -\\vec{F}_{21}")
+      ];
+
+      function drawTrunk(cx, baseY, treeHeight) {
+        const scale = Math.max(0.75, Math.min(1.2, treeHeight / 500));
+        const trunkTop = baseY + 26 * scale;
+        const lineH = 21 * scale;
+        const fSize = 14 * scale;
+
+        ctx.save();
+
+        const trunkStyles = [
+          { color: '#ffd166', glow: 'rgba(255, 209, 102, 0.85)' },
+          { color: '#ff7b7b', glow: 'rgba(255, 107, 107, 0.85)' },
+          { color: '#a5f3fc', glow: 'rgba(100, 223, 223, 0.85)' }
+        ];
+
+        for (let i = 0; i < TRUNK_ASTS.length; i++) {
+          const ast = TRUNK_ASTS[i];
+          const m = measureMathNode(ctx, ast, fSize);
+          ctx.shadowColor = trunkStyles[i].glow;
+          ctx.shadowBlur = 9;
+          ctx.fillStyle = trunkStyles[i].color;
+          drawMathNode(ctx, ast, cx - m.w * 0.5, trunkTop + 10 * scale + i * lineH, fSize);
+        }
+
+
+        ctx.restore();
+      }
+
+      function drawSpiralGarland(cx, apexY, treeHeight, maxRadius, time, frontPass) {
+        if (!showGarland) return;
+        const turns = 6.5;
+        const steps = 260;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        for (let i = 0; i < steps; i++) {
+          const t0 = i / steps;
+          const t1 = (i + 1) / steps;
+          const a0 = t0 * turns * Math.PI * 2 + rotationY;
+          const a1 = t1 * turns * Math.PI * 2 + rotationY;
+
+          const r0 = getTreeTierRadius(t0) * maxRadius * 1.04;
+          const r1 = getTreeTierRadius(t1) * maxRadius * 1.04;
+
+          const z0 = Math.sin(a0);
+          const z1 = Math.sin(a1);
+          const isFront = (z0 + z1) * 0.5 >= 0;
+          if (isFront !== frontPass) continue;
+
+          const x0 = cx + Math.cos(a0) * r0;
+          const y0 = apexY + t0 * treeHeight + z0 * r0 * 0.14;
+          const x1 = cx + Math.cos(a1) * r1;
+          const y1 = apexY + t1 * treeHeight + z1 * r1 * 0.14;
+
+          const shimmer = 0.55 + 0.45 * Math.sin(time * 3.5 - t0 * 18);
+          const alpha = (isFront ? 0.52 : 0.16) * (0.75 + 0.25 * shimmer + beatPulse * 0.35);
+
+          if (isFront) {
+            ctx.strokeStyle = `rgba(16, 185, 129, ${Math.min(0.35, alpha * 0.45)})`;
+            ctx.lineWidth = 7.5;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+          }
+
+          ctx.strokeStyle = `rgba(52, 211, 153, ${Math.min(0.95, alpha)})`;
+          ctx.lineWidth = isFront ? 2.8 : 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      let lastGreetingFrame = 0;
+      function render(now) {
+        if (!overlayOpened) {
+          requestAnimationFrame(render);
+          return;
+        }
+        if (isGreetingShowing) {
+          if (now - lastGreetingFrame < 40) {
+            requestAnimationFrame(render);
+            return;
+          }
+          lastGreetingFrame = now;
+        }
+        const time = now * 0.001;
+        beatPulse *= 0.91;
+        for (let c = 0; c < colorEnergy.length; c++) {
+          colorEnergy[c] *= 0.89;
+        }
+
+        if (autoSpin && !isDragging) {
+          rotationY += 0.0042;
+        } else if (!isDragging) {
+          rotationY += dragVelocity;
+          dragVelocity *= 0.94;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        const cx = width * 0.5;
+        const topMargin = Math.max(64, height * 0.11);
+        const bottomMargin = Math.max(175, height * 0.25);
+        const treeHeight = Math.max(260, height - topMargin - bottomMargin);
+        const maxRadius = Math.min(width * 0.39, treeHeight * 0.45);
+        const apexY = topMargin;
+
+        if (cachedBgGlow) {
+          ctx.fillStyle = cachedBgGlow;
+          ctx.fillRect(0, 0, width, height);
+        }
+
+
+
+        for (let i = 0; i < bgStars.length; i++) {
+          const st = bgStars[i];
+          const tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(time * st.speed + st.phase));
+          ctx.globalAlpha = tw * 0.7;
+          ctx.fillStyle = '#fef9c3';
+          if (st.isCross) {
+            const s = st.size * 1.8;
+            ctx.fillRect(st.x - s, st.y - 0.6, s * 2, 1.2);
+            ctx.fillRect(st.x - 0.6, st.y - s, 1.2, s * 2);
+          } else {
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.size * 0.65, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        for (let i = 0; i < snowFlakes.length; i++) {
+          const s = snowFlakes[i];
+          s.y += s.vy;
+          s.x += s.vx + Math.sin(time * 0.8 + s.sway) * 0.25;
+          if (s.y > height + 5) {
+            s.y = -5;
+            s.x = Math.random() * width;
+          }
+          if (s.x < -5) s.x = width + 5;
+          if (s.x > width + 5) s.x = -5;
+
+          ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        drawSpiralGarland(cx, apexY, treeHeight, maxRadius, time, false);
+
+        const densityBoost = targetCount < 600 ? (1 + ((600 - targetCount) / 540) * 0.65) : 1;
+        const sizeScale = densityBoost * Math.max(0.65, Math.min(1.15, width / 900));
+        const invMaxR = 1 / (maxRadius + 1);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const angle = p.theta + rotationY;
+          const r = p.radiusNorm * maxRadius;
+          const x3d = Math.cos(angle) * r;
+          const z3d = Math.sin(angle) * r;
+          const y2d = apexY + p.yNorm * treeHeight + z3d * 0.13;
+
+          const depthNorm = (z3d * invMaxR + 1) * 0.5;
+          const persp = 0.58 + 0.52 * depthNorm;
+
+          p.screenX = cx + x3d;
+          p.screenY = y2d;
+          p.screenScale = p.baseScale * persp * sizeScale;
+          p.depthNorm = depthNorm;
+        }
+
+        particles.sort((a, b) => a.depthNorm - b.depthNorm);
+
+        const isChristmas = colorMode === 'christmas';
+
+        // Pass 1: Solid / bold base sprites (no per-particle save/restore)
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const isFixedGreen = isChristmas && p.colorIdx === 3;
+          let blink = 1;
+          let neonAmount = 0;
+          let notePop = 1;
+
+          if (isFixedGreen) {
+            // Màu xanh lá không bị mờ, giữ rõ nét ổn định
+            blink = 1.0;
+            neonAmount = 0;
+            notePop = 1;
+          } else if (blinkMode === 'twinkle') {
+            const wave = 0.5 + 0.5 * Math.sin(time * p.speed + p.phase);
+            blink = 0.58 + 0.42 * wave;
+            neonAmount = Math.max(0, (wave - 0.5) * 2);
+          } else if (blinkMode === 'beat') {
+            if (isPlaying) {
+              const e = colorEnergy[p.colorIdx] || 0;
+              const idle = 0.56 + 0.08 * (0.5 + 0.5 * Math.sin(time * 2.5 + p.phase));
+              blink = Math.min(1, idle + e * 0.44);
+              neonAmount = Math.min(1, e * 1.15);
+              notePop = 1 + e * 0.16;
+            } else {
+              const wave = 0.5 + 0.5 * Math.sin(time * p.speed + p.phase);
+              blink = 0.58 + 0.42 * wave;
+              neonAmount = Math.max(0, (wave - 0.5) * 2);
+            }
+          } else if (blinkMode === 'wave') {
+            const wave = 0.5 + 0.5 * Math.sin(time * 4.0 - p.yNorm * 10 + p.theta);
+            blink = 0.56 + 0.44 * wave;
+            neonAmount = Math.max(0, (wave - 0.45) / 0.55);
+          } else if (blinkMode === 'aurora') {
+            const wave = 0.5 + 0.5 * Math.sin(time * 1.2 + p.yNorm * 4 + p.phase);
+            blink = 0.62 + 0.38 * wave;
+            neonAmount = Math.max(0, (wave - 0.5) * 2);
+          }
+
+          p.neonAmount = neonAmount;
+          p.notePop = notePop;
+
+          const depthAlpha = isFixedGreen ? (0.68 + 0.32 * p.depthNorm) : (0.46 + 0.54 * p.depthNorm);
+          const alpha = Math.min(1, depthAlpha * blink);
+          if (alpha < 0.08) continue;
+
+          const sprite = getFormulaSprite(p.formulaIdx, p.colorIdx);
+          const drawW = sprite.width * p.screenScale * notePop;
+          const drawH = sprite.height * p.screenScale * notePop;
+
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(sprite, p.screenX - drawW * 0.5, p.screenY - drawH * 0.5, drawW, drawH);
+        }
+
+        // Pass 2: Batched additive neon glow (single composite mode switch)
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          if (p.neonAmount <= 0.08) continue;
+          const neonSprite = getNeonSprite(p.formulaIdx, p.colorIdx);
+          const nW = neonSprite.width * p.screenScale * p.notePop;
+          const nH = neonSprite.height * p.screenScale * p.notePop;
+          ctx.globalAlpha = p.neonAmount * (0.55 + 0.45 * p.depthNorm);
+          ctx.drawImage(neonSprite, p.screenX - nW * 0.5, p.screenY - nH * 0.5, nW, nH);
+
+          if (p.isOrnament && p.neonAmount > 0.72 && p.depthNorm > 0.55) {
+            ctx.globalAlpha = (p.neonAmount - 0.72) * 3.2;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(p.screenX, p.screenY, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+        ctx.globalAlpha = 1;
+
+        drawSpiralGarland(cx, apexY, treeHeight, maxRadius, time, true);
+        drawStar(cx, apexY - 14, Math.max(18, treeHeight * 0.045), Math.max(8, treeHeight * 0.02), time);
+        drawTrunk(cx, apexY + treeHeight, treeHeight);
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vy += 0.08;
+          sp.life -= 0.028;
+          if (sp.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = sp.life;
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        requestAnimationFrame(render);
+      }
+
+      // ============================================================
+      // 5. WEB AUDIO POLYPHONIC "WE WISH YOU A MERRY CHRISTMAS" + KARAOKE
+      // ============================================================
+      const NOTE_FREQ = {
+        C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, Fs3: 185.00, G3: 196.00, Gs3: 207.65, A3: 220.00, Bb3: 233.08, B3: 246.94,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
+      };
+
+      const LYRIC_LINES = [
+        "We wish you a Merry Christmas,",
+        "We wish you a Merry Christmas,",
+        "We wish you a Merry Christmas",
+        "and a Happy New Year!",
+        "Good tidings we bring",
+        "to you and your kin;",
+        "Good tidings for Christmas",
+        "and a Happy New Year!"
+      ];
+
+      const SONG_SEQUENCE = [
+        ['G4', 1.0, null, 0],
+        ['C5', 1.0, ['C3', 'E3', 'G3'], 0],
+        ['C5', 0.5, null, 0],
+        ['D5', 0.5, null, 0],
+        ['C5', 0.5, null, 0],
+        ['B4', 0.5, null, 0],
+        ['A4', 1.0, ['F3', 'A3', 'C4'], 0],
+        ['A4', 1.0, null, 0],
+        ['A4', 1.0, null, 1],
+        ['D5', 1.0, ['D3', 'Fs3', 'A3', 'C4'], 1],
+        ['D5', 0.5, null, 1],
+        ['E5', 0.5, null, 1],
+        ['D5', 0.5, null, 1],
+        ['C5', 0.5, null, 1],
+        ['B4', 1.0, ['G3', 'B3', 'D4'], 1],
+        ['G4', 1.0, null, 1],
+        ['G4', 1.0, null, 2],
+        ['E5', 1.0, ['C3', 'E3', 'G3', 'Bb3'], 2],
+        ['E5', 0.5, null, 2],
+        ['F5', 0.5, null, 2],
+        ['E5', 0.5, null, 2],
+        ['D5', 0.5, null, 2],
+        ['C5', 1.0, ['F3', 'A3', 'C4'], 2],
+        ['A4', 1.0, null, 2],
+        ['G4', 0.5, null, 3],
+        ['G4', 0.5, null, 3],
+        ['A4', 1.0, ['D3', 'F3', 'A3'], 3],
+        ['D5', 1.0, ['G3', 'B3', 'D4'], 3],
+        ['B4', 1.0, null, 3],
+        ['C5', 2.0, ['C3', 'E3', 'G3'], 3],
+        ['G4', 1.0, null, 4],
+        ['C5', 1.0, ['C3', 'E3', 'G3'], 4],
+        ['C5', 1.0, null, 4],
+        ['C5', 1.0, null, 4],
+        ['B4', 2.0, ['G3', 'B3', 'D4'], 4],
+        ['B4', 1.0, null, 5],
+        ['C5', 1.0, ['A3', 'C4', 'E4'], 5],
+        ['B4', 1.0, ['D3', 'Fs3', 'A3'], 5],
+        ['A4', 1.0, null, 5],
+        ['G4', 2.0, ['G3', 'B3', 'D4'], 5],
+        ['D5', 1.0, null, 6],
+        ['E5', 1.0, ['C3', 'E3', 'G3'], 6],
+        ['D5', 1.0, null, 6],
+        ['C5', 1.0, null, 6],
+        ['G5', 1.0, ['G3', 'B3', 'D4'], 6],
+        ['G4', 1.0, null, 6],
+        ['G4', 0.5, null, 7],
+        ['G4', 0.5, null, 7],
+        ['A4', 1.0, ['F3', 'A3', 'C4'], 7],
+        ['D5', 1.0, ['G3', 'B3', 'D4'], 7],
+        ['B4', 1.0, null, 7],
+        ['C5', 2.5, ['C3', 'E3', 'G3'], 7],
+        [null, 0.5, null, 7]
+      ];
+
+      let audioCtx = null;
+      let isPlaying = true;
+      let stepIdx = 0;
+      let stepTimer = null;
+      const BEAT_MS = 430;
+
+      const autoplayOverlay = document.getElementById('autoplayOverlay');
+      const autoplayCard = document.getElementById('autoplayCard');
+      const giftBoxWrap = document.getElementById('giftBoxWrap');
+      const giftLid = document.getElementById('giftLid');
+      const giftGlow = document.getElementById('giftGlow');
+
+      function showAutoplayOverlay() {
+        if (!autoplayOverlay) return;
+        autoplayOverlay.classList.remove('opacity-0', 'pointer-events-none');
+        autoplayOverlay.classList.add('opacity-100');
+      }
+
+      function hideAutoplayOverlay() {
+        if (!autoplayOverlay) return;
+        autoplayOverlay.classList.add('opacity-0', 'pointer-events-none');
+        autoplayOverlay.classList.remove('opacity-100');
+      }
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') {
+          return audioCtx.resume().catch(() => {});
+        }
+        return Promise.resolve();
+      }
+
+      function playGiftTapSound(tapNum, isFinal) {
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        if (isFinal) {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.16);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else {
+          const baseFreq = 260 + tapNum * 95;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.08);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+      }
+
+      let giftTaps = 0;
+      const GIFT_MAX_TAPS = 4;
+      let overlayOpened = false;
+
+      function handleGiftTap(e) {
+        if (overlayOpened) return;
+        giftTaps++;
+        const isFinal = giftTaps >= GIFT_MAX_TAPS;
+
+        ensureAudio().then(() => {
+          playGiftTapSound(giftTaps, isFinal);
+        });
+
+        const cx = e && typeof e.clientX === 'number' ? e.clientX : width * 0.5;
+        const cy = e && typeof e.clientY === 'number' ? e.clientY : height * 0.5;
+        spawnSparkBurst(cx, cy, isFinal ? '#ffd166' : PALETTE[giftTaps % PALETTE.length].color);
+
+        if (!isFinal) {
+          if (giftBoxWrap) {
+            giftBoxWrap.classList.remove('gift-idle', 'gift-hit', 'gift-hit-heavy');
+            void giftBoxWrap.offsetWidth;
+            giftBoxWrap.classList.add(giftTaps >= 2 ? 'gift-hit-heavy' : 'gift-hit');
+          }
+          if (giftLid) {
+            const lift = giftTaps * 4;
+            const tilt = (giftTaps % 2 === 0 ? 1 : -1) * (giftTaps * 2.5);
+            giftLid.style.transform = `translate(-50%, -${lift}px) rotate(${tilt}deg)`;
+          }
+          if (giftGlow) {
+            giftGlow.style.transform = `scale(${1 + giftTaps * 0.35})`;
+            giftGlow.style.opacity = String(0.35 + giftTaps * 0.2);
+          }
+          return;
+        }
+
+        // Final tap: burst open -> show greeting -> wait 5s -> reveal tree!
+        overlayOpened = true;
+        if (giftLid) giftLid.style.transform = '';
+        if (autoplayCard) autoplayCard.classList.add('gift-opening');
+        if (autoplayOverlay) autoplayOverlay.classList.remove('cursor-pointer');
+        spawnSparkBurst(width * 0.5, height * 0.5, '#ff2e4c');
+        spawnSparkBurst(width * 0.5, height * 0.5, '#22e568');
+        spawnSparkBurst(width * 0.5, height * 0.5, '#ffe600');
+
+        const giftGreeting = document.getElementById('giftGreeting');
+        setTimeout(() => {
+          isGreetingShowing = true;
+          canvas.style.filter = 'blur(7px)';
+          if (autoplayCard) autoplayCard.classList.add('hidden');
+          if (autoplayOverlay) {
+            autoplayOverlay.classList.remove('bg-[#03050b]');
+            autoplayOverlay.classList.add('bg-slate-950/50');
+          }
+          if (giftGreeting) {
+            giftGreeting.classList.remove('opacity-0', 'scale-95');
+            giftGreeting.classList.add('opacity-100', 'scale-100');
+          }
+        }, 350);
+
+        setTimeout(() => {
+          isGreetingShowing = false;
+          canvas.style.filter = 'none';
+          if (giftGreeting) {
+            giftGreeting.classList.remove('opacity-100', 'scale-100');
+            giftGreeting.classList.add('opacity-0', 'scale-105');
+          }
+          hideAutoplayOverlay();
+
+          if (isPlaying) {
+            clearTimeout(stepTimer);
+            stepIdx = 0;
+            setTimeout(() => {
+              scheduleNextNote();
+            }, 450);
+          }
+        }, 6350);
+      }
+
+      if (autoplayOverlay) {
+        autoplayOverlay.addEventListener('click', handleGiftTap);
+      }
+
+      function playBellNote(freq, durSec) {
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const g2 = audioCtx.createGain();
+        g2.gain.setValueAtTime(0.22, now);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + durSec * 0.7);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + durSec * 1.15);
+
+        osc1.connect(gain);
+        osc2.connect(g2);
+        g2.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + durSec * 1.25);
+        osc2.stop(now + durSec * 1.25);
+      }
+
+      function playWarmChord(notes, durSec) {
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        notes.forEach((n) => {
+          const freq = NOTE_FREQ[n];
+          if (!freq) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.065, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + durSec * 1.3);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + durSec * 1.35);
+        });
+      }
+
+      function playSleighBell() {
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.08);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(6500, now);
+        filter.Q.setValueAtTime(2.5, now);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(now);
+      }
+
+      const lyricContainer = document.getElementById('lyricContainer');
+      const lyricText = document.getElementById('lyricText');
+      const lyricNext = document.getElementById('lyricNext');
+      const noteDot = document.getElementById('noteDot');
+      const noteName = document.getElementById('noteName');
+      const musicBtn = document.getElementById('musicBtn');
+      const musicIcon = document.getElementById('musicIcon');
+      const musicLabel = document.getElementById('musicLabel');
+
+      function updateLyricVisibility() {
+        const visible = isPlaying && showLyrics;
+        lyricContainer.classList.toggle('opacity-100', visible);
+        lyricContainer.classList.toggle('translate-x-0', visible);
+        lyricContainer.classList.toggle('opacity-0', !visible);
+        lyricContainer.classList.toggle('-translate-x-2', !visible);
+      }
+
+      function scheduleNextNote() {
+        if (!isPlaying) return;
+        const [note, beats, chord, lyricIdx] = SONG_SEQUENCE[stepIdx];
+        const durMs = beats * BEAT_MS;
+        const durSec = durMs / 1000;
+
+        if (note && NOTE_FREQ[note]) {
+          playBellNote(NOTE_FREQ[note], durSec);
+          const map = colorMode === 'christmas' ? NOTE_TO_COLOR_CHRISTMAS : NOTE_TO_COLOR_MULTI;
+          const cIdx = map[note];
+          if (cIdx !== undefined) {
+            colorEnergy[cIdx] = 1.0;
+            if (showLyrics) {
+              noteDot.style.backgroundColor = PALETTE[cIdx].color;
+              noteDot.style.boxShadow = `0 0 8px ${PALETTE[cIdx].color}`;
+              noteName.textContent = note;
+            }
+          }
+        }
+        if (chord) {
+          playWarmChord(chord, durSec * 2.2);
+          playSleighBell();
+          beatPulse = 1.0;
+        } else if (beats >= 1.0) {
+          beatPulse = Math.max(beatPulse, 0.55);
+        }
+
+        if (showLyrics) {
+          lyricText.textContent = LYRIC_LINES[lyricIdx];
+          lyricNext.textContent = LYRIC_LINES[(lyricIdx + 1) % LYRIC_LINES.length];
+        }
+
+        stepIdx = (stepIdx + 1) % SONG_SEQUENCE.length;
+        stepTimer = setTimeout(scheduleNextNote, durMs);
+      }
+
+      function toggleMusic() {
+        if (isPlaying) {
+          isPlaying = false;
+          clearTimeout(stepTimer);
+          musicIcon.textContent = '▶';
+          musicLabel.textContent = 'Hát Merry Christmas';
+          updateLyricVisibility();
+        } else {
+          ensureAudio();
+          isPlaying = true;
+          musicIcon.textContent = '⏸';
+          musicLabel.textContent = 'Tạm dừng nhạc';
+          updateLyricVisibility();
+          scheduleNextNote();
+        }
+      }
+
+      // ============================================================
+      // 6. INTERACTIONS & UI CONTROLS
+      // ============================================================
+      const colorModeSelect = document.getElementById('colorModeSelect');
+      const blinkModeSelect = document.getElementById('blinkModeSelect');
+      const densitySlider = document.getElementById('densitySlider');
+      const densityVal = document.getElementById('densityVal');
+      const lyricBtn = document.getElementById('lyricBtn');
+      const spinBtn = document.getElementById('spinBtn');
+
+      lyricBtn.addEventListener('click', () => {
+        showLyrics = !showLyrics;
+        lyricBtn.classList.toggle('bg-amber-500/20', showLyrics);
+        lyricBtn.classList.toggle('border-amber-400/40', showLyrics);
+        lyricBtn.classList.toggle('text-amber-200', showLyrics);
+        lyricBtn.classList.toggle('bg-slate-800/70', !showLyrics);
+        lyricBtn.classList.toggle('border-white/10', !showLyrics);
+        lyricBtn.classList.toggle('text-slate-400', !showLyrics);
+        updateLyricVisibility();
+      });
+      const garlandBtn = document.getElementById('garlandBtn');
+      const togglePanelBtn = document.getElementById('togglePanelBtn');
+      const controlBar = document.getElementById('controlBar');
+      const formulaToast = document.getElementById('formulaToast');
+      const toastFormula = document.getElementById('toastFormula');
+      const toastDesc = document.getElementById('toastDesc');
+
+      let toastTimeout = null;
+      function showFormulaToast(idx) {
+        const f = FORMULAS[idx];
+        const ast = PARSED_FORMULAS[idx];
+        const tCtx = toastFormula.getContext('2d');
+        const fSize = 18;
+        const m = measureMathNode(tCtx, ast, fSize);
+        const padX = 10, padY = 6;
+        const tdpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cssW = Math.ceil(m.w + padX * 2);
+        const cssH = Math.ceil(m.ascent + m.descent + padY * 2);
+        toastFormula.style.width = cssW + 'px';
+        toastFormula.style.height = cssH + 'px';
+        toastFormula.width = cssW * tdpr;
+        toastFormula.height = cssH * tdpr;
+        tCtx.setTransform(tdpr, 0, 0, tdpr, 0, 0);
+        tCtx.fillStyle = '#a5f3fc';
+        drawMathNode(tCtx, ast, padX, padY + m.ascent, fSize);
+        toastDesc.textContent = f.desc;
+        formulaToast.classList.remove('opacity-0', '-translate-y-2');
+        formulaToast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          formulaToast.classList.add('opacity-0', '-translate-y-2');
+          formulaToast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      musicBtn.addEventListener('click', toggleMusic);
+
+      colorModeSelect.addEventListener('change', (e) => {
+        colorMode = e.target.value;
+        PALETTE = colorMode === 'christmas' ? CHRISTMAS_PALETTE : MULTI_PALETTE;
+        spriteCache.clear();
+        neonSpriteCache.clear();
+        for (let i = 0; i < particles.length; i++) {
+          particles[i].colorIdx = pickColorIdx();
+        }
+      });
+
+      blinkModeSelect.addEventListener('change', (e) => {
+        blinkMode = e.target.value;
+      });
+
+      densitySlider.addEventListener('input', (e) => {
+        targetCount = parseInt(e.target.value, 10);
+        densityVal.textContent = targetCount;
+        buildTreeParticles(targetCount);
+      });
+
+      spinBtn.addEventListener('click', () => {
+        autoSpin = !autoSpin;
+        spinBtn.classList.toggle('bg-emerald-500/20', autoSpin);
+        spinBtn.classList.toggle('border-emerald-400/40', autoSpin);
+        spinBtn.classList.toggle('text-emerald-200', autoSpin);
+        spinBtn.classList.toggle('bg-slate-800/70', !autoSpin);
+        spinBtn.classList.toggle('border-white/10', !autoSpin);
+        spinBtn.classList.toggle('text-slate-400', !autoSpin);
+      });
+
+      garlandBtn.addEventListener('click', () => {
+        showGarland = !showGarland;
+        garlandBtn.classList.toggle('bg-cyan-500/20', showGarland);
+        garlandBtn.classList.toggle('border-cyan-400/40', showGarland);
+        garlandBtn.classList.toggle('text-cyan-200', showGarland);
+        garlandBtn.classList.toggle('bg-slate-800/70', !showGarland);
+        garlandBtn.classList.toggle('border-white/10', !showGarland);
+        garlandBtn.classList.toggle('text-slate-400', !showGarland);
+      });
+
+      let panelVisible = false;
+      function setPanelVisible(visible) {
+        panelVisible = visible;
+        controlBar.classList.toggle('opacity-0', !panelVisible);
+        controlBar.classList.toggle('pointer-events-none', !panelVisible);
+        controlBar.classList.toggle('translate-y-4', !panelVisible);
+      }
+
+      togglePanelBtn.addEventListener('click', () => {
+        setPanelVisible(!panelVisible);
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (!panelVisible) return;
+        if (controlBar.contains(e.target) || togglePanelBtn.contains(e.target)) return;
+        setPanelVisible(false);
+      });
+
+      let pointerDownX = 0, pointerDownY = 0, movedDist = 0;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        lastPointerX = e.clientX;
+        pointerDownX = e.clientX;
+        pointerDownY = e.clientY;
+        movedDist = 0;
+        dragVelocity = 0;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastPointerX;
+        movedDist += Math.abs(dx) + Math.abs(e.clientY - pointerDownY);
+        rotationY += dx * 0.008;
+        dragVelocity = dx * 0.004;
+        lastPointerX = e.clientX;
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (movedDist < 10) {
+          let best = null;
+          let bestDist = 38 * 38;
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            if (p.depthNorm < 0.45) continue;
+            const dx = p.screenX - e.clientX;
+            const dy = p.screenY - e.clientY;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < bestDist) {
+              bestDist = d2;
+              best = p;
+            }
+          }
+          if (best) {
+            showFormulaToast(best.formulaIdx);
+            spawnSparkBurst(best.screenX, best.screenY, PALETTE[best.colorIdx].color);
+          } else {
+            spawnSparkBurst(e.clientX, e.clientY, '#ffd166');
+          }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        resize();
+        buildSnow(110);
+      });
+
+      resize();
+      buildTreeParticles(targetCount);
+      buildSnow(110);
+      updateLyricVisibility();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
