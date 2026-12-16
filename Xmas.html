@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Xmas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,11 +18,17 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background: radial-gradient(ellipse at 50% 18%, #12213d 0%, #080d1c 48%, #02040a 100%);
       color: #f8fafc;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    button, select, input {
+      touch-action: manipulation;
     }
     #treeCanvas {
       display: block;
@@ -179,10 +185,10 @@
   <canvas id="treeCanvas"></canvas>
 
   <!-- Top Control Toggle (Icon Only) -->
-  <header class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex items-start justify-end px-4 pt-3 sm:px-6 sm:pt-4">
+  <header class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex items-start justify-end px-3 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))]">
     <div class="pointer-events-auto flex items-center gap-2">
       <button id="togglePanelBtn" type="button"
-        class="glass-panel rounded-full w-9 h-9 flex items-center justify-center text-sm text-slate-200 hover:text-white hover:border-white/25 transition"
+        class="glass-panel rounded-full w-11 h-11 sm:w-10 sm:h-10 flex items-center justify-center text-base sm:text-sm text-slate-200 hover:text-white hover:border-white/25 active:scale-95 transition"
         title="Ẩn/Hiện bảng điều khiển" aria-label="Ẩn/Hiện bảng điều khiển">
         <span id="togglePanelIcon">⚙️</span>
       </button>
@@ -190,7 +196,7 @@
   </header>
 
   <!-- Synchronized Karaoke Lyrics Overlay (Side Card) -->
-  <div id="lyricContainer" class="pointer-events-none fixed left-3 sm:left-6 top-20 sm:top-1/2 sm:-translate-y-1/2 z-20 w-[210px] sm:w-[270px] text-left transition-all duration-300 opacity-0 -translate-x-2">
+  <div id="lyricContainer" class="pointer-events-none fixed left-3 sm:left-6 top-[max(0.75rem,env(safe-area-inset-top))] sm:top-1/2 sm:-translate-y-1/2 z-20 max-w-[calc(100vw-4.5rem)] w-[210px] sm:w-[270px] text-left transition-all duration-300 opacity-0 -translate-x-2">
     <div class="glass-panel rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 border-amber-400/25">
       <div class="flex items-center justify-between gap-2 mb-1">
         <span class="text-[10px] uppercase tracking-wider text-amber-300/85 font-semibold">
@@ -211,38 +217,38 @@
   </div>
 
   <!-- Formula Inspector Toast (when clicking on the tree) -->
-  <div id="formulaToast" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-20 opacity-0 transition-all duration-300 transform -translate-y-2">
+  <div id="formulaToast" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-20 w-max max-w-[92vw] opacity-0 transition-all duration-300 transform -translate-y-2">
     <div class="glass-panel rounded-xl px-4 py-2 text-center border-cyan-400/30">
       <canvas id="toastFormula" class="mx-auto block"></canvas>
       <div id="toastDesc" class="text-[11px] text-slate-300 mt-0.5">Tương đương khối lượng – năng lượng (Einstein)</div>
     </div>
   </div>
 
-  <!-- Bottom Control Bar (Hidden by default) -->
-  <div id="controlBar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[96%] max-w-4xl transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
-    <div class="glass-panel rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+  <!-- Bottom Control Bar (Hidden by default, mobile-friendly touch layout) -->
+  <div id="controlBar" class="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-4xl transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+    <div class="glass-panel rounded-2xl px-3 py-3 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3 max-h-[70dvh] overflow-y-auto">
       <!-- Music Play / Pause -->
       <button id="musicBtn" type="button"
-        class="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-slate-950 font-semibold text-xs sm:text-sm px-3.5 py-2 shadow-[0_0_20px_rgba(16,185,129,0.4)] transition">
+        class="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-slate-950 font-semibold text-xs sm:text-sm px-3.5 py-2.5 sm:py-2 min-h-[40px] w-full sm:w-auto shadow-[0_0_20px_rgba(16,185,129,0.4)] transition">
         <span id="musicIcon" class="text-sm">⏸</span>
         <span id="musicLabel">Tạm dừng nhạc</span>
       </button>
 
       <!-- Color Mode (Separate Option) -->
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[140px]">
         <span class="text-[11px] text-slate-400 hidden lg:inline">Màu sắc:</span>
         <select id="colorModeSelect"
-          class="rounded-lg bg-slate-900/90 border border-white/15 text-slate-100 text-xs px-2.5 py-1.5 focus:outline-none focus:border-emerald-400">
+          class="w-full sm:w-auto rounded-lg bg-slate-900/90 border border-white/15 text-slate-100 text-xs px-2.5 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 focus:outline-none focus:border-emerald-400">
           <option value="christmas" selected>🎄 Xanh – Đỏ – Vàng – Cam – Trắng</option>
           <option value="multicolor">🌈 Đa sắc (8 màu)</option>
         </select>
       </div>
 
       <!-- Blink / Light Mode (Separate Option) -->
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[140px]">
         <span class="text-[11px] text-slate-400 hidden lg:inline">Hiệu ứng:</span>
         <select id="blinkModeSelect"
-          class="rounded-lg bg-slate-900/90 border border-white/15 text-slate-100 text-xs px-2.5 py-1.5 focus:outline-none focus:border-emerald-400">
+          class="w-full sm:w-auto rounded-lg bg-slate-900/90 border border-white/15 text-slate-100 text-xs px-2.5 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 focus:outline-none focus:border-emerald-400">
           <option value="beat">🎵 Nháy theo nốt nhạc</option>
           <option value="twinkle" selected>✨ Nhấp nháy lấp lánh</option>
           <option value="wave">🌈 Sóng màu cầu vồng</option>
@@ -251,28 +257,28 @@
       </div>
 
       <!-- Formula Density Slider -->
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 w-full sm:w-auto">
         <label for="densitySlider" class="text-[11px] text-slate-300 whitespace-nowrap">
           Mật độ: <span id="densityVal" class="font-mono text-emerald-300 font-semibold">300</span>
         </label>
         <input id="densitySlider" type="range" min="60" max="3000" step="20" value="300"
-          class="w-20 sm:w-24 cursor-pointer" />
+          class="flex-1 sm:w-24 h-6 cursor-pointer" />
       </div>
 
       <!-- Quick Toggles -->
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center justify-between sm:justify-start gap-1.5 w-full sm:w-auto">
         <button id="lyricBtn" type="button"
-          class="rounded-lg border border-white/10 bg-slate-800/70 text-slate-400 px-2.5 py-1.5 text-xs font-medium hover:bg-amber-500/30 transition"
+          class="flex-1 sm:flex-initial rounded-lg border border-white/10 bg-slate-800/70 text-slate-400 px-2.5 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 text-xs font-medium hover:bg-amber-500/30 active:scale-95 transition"
           title="Bật/Tắt hiển thị lời bài hát">
           📝 Lyric
         </button>
         <button id="spinBtn" type="button"
-          class="rounded-lg border border-emerald-400/40 bg-emerald-500/20 text-emerald-200 px-2.5 py-1.5 text-xs font-medium hover:bg-emerald-500/30 transition"
+          class="flex-1 sm:flex-initial rounded-lg border border-emerald-400/40 bg-emerald-500/20 text-emerald-200 px-2.5 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 text-xs font-medium hover:bg-emerald-500/30 active:scale-95 transition"
           title="Bật/Tắt tự xoay 3D">
           🔄 Xoay
         </button>
         <button id="garlandBtn" type="button"
-          class="rounded-lg border border-cyan-400/40 bg-cyan-500/20 text-cyan-200 px-2.5 py-1.5 text-xs font-medium hover:bg-cyan-500/30 transition"
+          class="flex-1 sm:flex-initial rounded-lg border border-cyan-400/40 bg-cyan-500/20 text-cyan-200 px-2.5 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 text-xs font-medium hover:bg-cyan-500/30 active:scale-95 transition"
           title="Bật/Tắt dải ruy-băng ánh sáng">
           🎀 Dây đèn
         </button>
@@ -1061,7 +1067,7 @@
         const topMargin = Math.max(64, height * 0.11);
         const bottomMargin = Math.max(195, height * 0.27);
         const treeHeight = Math.max(260, height - topMargin - bottomMargin);
-        const maxRadius = Math.min(width * 0.39, treeHeight * 0.45);
+        const maxRadius = Math.min(width * (width < 520 ? 0.43 : 0.39), treeHeight * 0.45);
         cachedBgGlow = ctx.createRadialGradient(cx, topMargin + treeHeight * 0.55, 10, cx, topMargin + treeHeight * 0.55, maxRadius * 1.5);
         cachedBgGlow.addColorStop(0, 'rgba(16, 185, 129, 0.07)');
         cachedBgGlow.addColorStop(0.5, 'rgba(56, 189, 248, 0.03)');
@@ -1365,7 +1371,7 @@
         const topMargin = Math.max(64, height * 0.11);
         const bottomMargin = Math.max(175, height * 0.25);
         const treeHeight = Math.max(260, height - topMargin - bottomMargin);
-        const maxRadius = Math.min(width * 0.39, treeHeight * 0.45);
+        const maxRadius = Math.min(width * (width < 520 ? 0.43 : 0.39), treeHeight * 0.45);
         const apexY = topMargin;
 
         if (cachedBgGlow) {
@@ -2063,12 +2069,16 @@
         lastPointerX = e.clientX;
       });
 
+      window.addEventListener('pointercancel', () => {
+        isDragging = false;
+      });
+
       window.addEventListener('pointerup', (e) => {
         if (!isDragging) return;
         isDragging = false;
-        if (movedDist < 10) {
+        if (movedDist < 14) {
           let best = null;
-          let bestDist = 38 * 38;
+          let bestDist = 48 * 48;
           for (let i = 0; i < particles.length; i++) {
             const p = particles[i];
             if (p.depthNorm < 0.45) continue;
